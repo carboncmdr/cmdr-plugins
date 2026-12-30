@@ -1,0 +1,49 @@
+name: PR Checks
+
+# 轻量 PR 门禁：只在 Ubuntu 上跑，不用 macOS runner。
+# - manifest 静态校验（plugins/*/manifest.json）
+# - 每个插件的 Swift 包 `swift test`
+#
+# job 名固定为 `checks`（分支保护的必过检查认这个名字）。
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate plugin manifests
+        run: python3 scripts/validate_manifests.py
+
+      - name: Set up Swift toolchain
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: '6.0'
+
+      - name: Swift package tests
+        run: |
+          set -euo pipefail
+          for package in plugins/*/Package.swift; do
+            directory="$(dirname "$package")"
+            echo "== swift test $directory"
+            swift test --package-path "$directory"
+          done
