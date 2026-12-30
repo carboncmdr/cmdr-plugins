@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "com.xhqing.cmux.tmux",
+  "name": "tmux",
+  "displayName": "Tmux Sessions",
+  "version": "1.0.0",
+  "description": "Run each plain terminal in a persistent tmux session; restored terminals re-attach only when the same-id session still exists; missing tmux falls back to a normal shell with one warning line.",
+  "host": {
+    "repository": "carboncmdr/cmdr",
+    "apiVersion": "1.0",
+    "hooks": ["terminal.spawn"]
+  },
+  "entry": {
+    "package": "plugins/tmux/Package.swift",
+    "product": "CmuxTmuxPlugin",
+    "pluginClass": "TmuxTerminalPlugin"
+  },
+  "settings": [
+    {
+      "key": "tmux.enabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Enable the tmux terminal plugin. Off by default so terminals spawn normally."
+    },
+    {
+      "key": "tmux.sessionPrefix",
+      "type": "string",
+      "default": "cmdr",
+      "description": "Session-name prefix substituted for {prefix} in sessionTemplate."
+    },
+    {
+      "key": "tmux.sessionTemplate",
+      "type": "string",
+      "default": "{prefix}-{workspace}-{surface}",
+      "description": "tmux session-name template. Placeholders: {prefix}, {workspace}, {surface} (alias {tab}). Derived from persisted workspace and surface ids so a restored terminal resolves to the same session."
+    }
+  ],
+  "requires": {
+    "executables": ["tmux"]
+  }
+}
